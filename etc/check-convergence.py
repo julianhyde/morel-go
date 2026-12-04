@@ -82,10 +82,8 @@ JAVA_PREFIX = "src/test/resources/script/"
 ACCEPTED = {
     "relational.smli": (
         70,
-        "a `compute` whose aggregate's argument names its group's key; "
-        "and the Calcite plan that `Sys.plan` prints for a query in "
-        "hybrid mode, which this port, having no Calcite, does not "
-        "print.",
+        "the Calcite plan that `Sys.plan` prints for a query in hybrid "
+        "mode, which this port, having no Calcite, does not print.",
     ),
     "optimize.smli": (
         75,
