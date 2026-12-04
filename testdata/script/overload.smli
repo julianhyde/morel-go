@@ -116,6 +116,17 @@ val useInc = fn r => inc r;
 (*) Alias of a qualified value; dictionaries are supplied at its use sites.
 val aliasInc = useInc;
 > val aliasInc = fn : {inc : 'a -> 'b} => 'a -> 'b
+aliasInc 7;
+> val it = 8 : int
+aliasInc false;
+> val it = true : bool
+
+(* A qualified value used (at an abstract type) inside another qualified
+ * value forwards its dictionary. *)
+val etaInc = fn x => useInc x;
+> val etaInc = fn : {inc : 'a -> 'b} => 'a -> 'b
+etaInc 100;
+> val it = 101 : int
 
 (* -------------------------------------------------------------------
  * Two overloads, bool -> bool and int -> int. We call with bool argument,
