@@ -332,6 +332,21 @@ val inst overAgg = fn bag => if Bag.length bag < 0 then "" else "bag";
 val inst overAgg = fn list => if List.length list < 0 then "" else "list";
 > val overAgg = fn : 'a list -> string
 
+from i in [1, 2, 3]
+  compute overAgg over i;
+> val it = "list" : string
+from i in bag [1, 2, 3]
+  compute overAgg over i;
+> val it = "bag" : string
+from i in [1, 2, 3]
+  unorder
+  compute overAgg over i;
+> val it = "bag" : string
+from i in bag [1, 2, 3]
+  order DESC i
+  compute overAgg over i;
+> val it = "list" : string
+
 (* A non-overloaded aggregate function can adapt.
  * 1. List agg applied to list *)
 from i in [1, 2, 3]
@@ -413,6 +428,14 @@ from e in [1, 2, 3] into Test.listSum;
 (*) Test.listSum into, with bag input (should still work)
 from e in (from x in [1, 2, 3] unorder) into Test.listSum;
 > val it = 6 : int
+
+(*) overAgg into, selects list variant in list context
+from i in [1, 2, 3] into overAgg;
+> val it = "list" : string
+
+(*) overAgg into, selects bag variant in bag context
+from i in bag [1, 2, 3] into overAgg;
+> val it = "bag" : string
 
 (*) Non-overloaded aggregates adapt via into
 from i in [1, 2, 3] into List.hd;
