@@ -162,8 +162,10 @@ func containsCallOf(e core.Exp, name string) bool {
 // tryClosure inverts a transitive-closure call. The call must
 // apply the function to the query variable itself, or to a tuple
 // of variables and literals; the recursive call must carry a
-// formal through (else the base-plus-filter fallback serves); and
-// the base must invert to a collection covering every formal.
+// formal through (else the base-plus-filter fallback serves), and
+// then its element must be a pair, because the iteration joins a
+// binary relation with itself; and the base must invert to a
+// collection covering every formal.
 func tryClosure(ctx *genContext, pat *core.IDPat,
 	apply *core.Apply, fn *core.Fn, name string,
 ) *generator {
@@ -190,6 +192,12 @@ func tryClosure(ctx *genContext, pat *core.IDPat,
 			carries = true
 		}
 	}
+	if carries && !isPairType(goalT) {
+		// buildIterate joins a binary relation with itself; a
+		// closure over a triple, such as one that counts its
+		// depth, is left to the general fallback.
+		return nil
+	}
 	var iterate core.Exp
 	if carries {
 		iterate = buildIterate(ctx.sys, goalT, baseGen.exp)
@@ -198,6 +206,12 @@ func tryClosure(ctx *genContext, pat *core.IDPat,
 			baseGen.exp)
 	}
 	return closureGenerator(ctx, pat, apply, iterate, goalT)
+}
+
+// isPairType reports whether a type is a tuple of two elements.
+func isPairType(t types.Type) bool {
+	tuple, ok := t.(*types.Tuple)
+	return ok && len(tuple.Args) == 2
 }
 
 // containsRefID reports whether the expression mentions the
