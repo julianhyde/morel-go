@@ -316,6 +316,8 @@ from row in [{items=[1,2]},{items=[3]}] yieldAll r in row.items yield r + 1;
 > val it = [2,3,4] : int list
 from i in [1,2] yieldAll r in [i, i*10] where r > 5;
 > val it = [10,20] : int list
+from i in [1,2] yieldAll `x y` in [i, i*10] where `x y` > 15;
+> val it = [20] : int list
 from i in [1,2] yieldAll r in [i, i*10] where current > 15;
 > val it = [20] : int list
 from i in [1,2] yieldAll r in [i, i*10] join u in [3,4];
