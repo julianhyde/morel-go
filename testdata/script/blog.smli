@@ -1899,6 +1899,34 @@ from e in scott.emps
 >
 > val it : {ename:string, job:string, sal:decimal} list
 
+(* Record expressions are sorted lexicographically on field
+ * name, that is, by job then by salary. Morel gives a
+ * warning, in case you were expecting to sort on salary
+ * first. *)
+from e in scott.emps
+  order {e.sal, e.job}
+  yield {e.ename, e.job, e.sal};
+> stdIn:2.9-2.23 Warning: Sorting on a record whose fields are not in alphabetical order. Sort order may not be what you expect.
+>   raised at: stdIn:2.9-2.23
+> ename  job       sal
+> ------ --------- ----
+> SCOTT  ANALYST   3000
+> FORD   ANALYST   3000
+> SMITH  CLERK      800
+> JAMES  CLERK      950
+> ADAMS  CLERK     1100
+> MILLER CLERK     1300
+> CLARK  MANAGER   2450
+> BLAKE  MANAGER   2850
+> JONES  MANAGER   2975
+> KING   PRESIDENT 5000
+> WARD   SALESMAN  1250
+> MARTIN SALESMAN  1250
+> TURNER SALESMAN  1500
+> ALLEN  SALESMAN  1600
+>
+> val it : {ename:string, job:string, sal:decimal} list
+
 (* Skip the first 3 rows of a collection. *)
 from i in [1, 2, 3, 4, 5, 6, 7]
   skip 3;

@@ -1056,10 +1056,11 @@ func (k *Kernel) runStatement(n ast.Node) string {
 	if s, isOver := k.overDeclEcho(coreDecl); isOver {
 		return s
 	}
-	warnings, covErr := compile.CheckCoverage(k.sys, coreDecl)
+	covWarnings, covErr := compile.CheckCoverage(k.sys, coreDecl)
 	if covErr != nil {
 		return k.formatCompileError(covErr)
 	}
+	warnings := slices.Concat(resolved.Warnings, covWarnings)
 	// A "val inst" instance binds a generated hidden name but echoes
 	// under the overloaded name; capture it before optimization,
 	// which does not carry the marker.
@@ -1376,10 +1377,13 @@ func (k *Kernel) executeTypeOnly(src string) string {
 	if !ok {
 		return ""
 	}
-	// A ":t" statement reports match-coverage warnings too, before
-	// its type; it is not evaluated, so a redundant match is still
-	// an error.
+	// A ":t" statement reports deduction and match-coverage
+	// warnings too, before its type; it is not evaluated, so a
+	// redundant match is still an error.
 	var lines []string
+	for _, w := range resolved.Warnings {
+		lines = append(lines, w.String())
+	}
 	coreDecl, cerr := compile.Resolve(resolved, k.overloads, k.config.LineWidth)
 	if cerr == nil {
 		warnings, covErr := compile.CheckCoverage(k.sys, coreDecl)
