@@ -80,10 +80,6 @@ JAVA_PREFIX = "src/test/resources/script/"
 # not: a dataset morel-go does not have, output morel-go deliberately
 # omits, or a difference that is not a difference in meaning.
 ACCEPTED = {
-    "built-in/sys.smli": (
-        52,
-        "`Sys.plan` text: a unit argument prints as `constant()`.",
-    ),
     "relational.smli": (
         70,
         "a `compute` whose aggregate's argument names its group's key; "

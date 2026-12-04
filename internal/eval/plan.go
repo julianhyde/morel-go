@@ -53,7 +53,8 @@ func PlanString(v Val) string {
 	case bool:
 		return strconv.FormatBool(v)
 	case core.Unit:
-		return ""
+		// morel-java's unit is an empty list.
+		return "[]"
 	case float32:
 		return planReal(float64(v))
 	case float64:
