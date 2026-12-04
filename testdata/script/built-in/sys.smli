@@ -437,6 +437,10 @@ List.length (Sys.showAll ());
 > val it = 26 : int
 List.length (showAll ());
 > val it = 26 : int
+Sys.plan ();
+> val it =
+>   "apply(fnValue List.length, argCode apply(fnValue Sys.showAll, argCode constant([])))"
+>   : string
 
 (* Test the product properties. The product name depends on the
  * implementation, such as "morel-java", so test only its prefix. *)
