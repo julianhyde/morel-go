@@ -324,6 +324,14 @@ val inst overAgg = fn list => if List.length list < 0 then "" else "list";
 from i in [1, 2, 3]
   compute List.hd over i;
 > val it = 1 : int
+(*) 2. List agg applied to bag
+from i in bag [1, 2, 3]
+  compute List.hd over i;
+> val it = 1 : int
+(*) 3. Bag agg applied to list
+from i in [1, 2, 3]
+  compute Bag.hd over i;
+> val it = 1 : int
 (*) 4. Bag agg applied to bag
 from i in bag [1, 2, 3]
   compute Bag.hd over i;
@@ -351,7 +359,18 @@ end;
 from i in [1, 2, 3] into List.hd;
 > val it = 1 : int
 
+from i in bag [1, 2, 3] into List.hd;
+> val it = 1 : int
+
+from i in [1, 2, 3] into Bag.hd;
+> val it = 1 : int
+
 from i in bag [1, 2, 3] into Bag.hd;
 > val it = 1 : int
+
+(*) Qualified-name aggregate works with into regardless of collection kind
+(from e in [1, 2, 3] into List.length,
+ from e in [1, 2, 3] into Bag.length);
+> val it = (3,3) : int * int
 
 (*) End overload.smli

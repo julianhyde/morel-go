@@ -219,6 +219,18 @@ const (
 // declared type: a named top-level function whose parameter is a
 // bag or a list, an unknown name, or otherwise polymorphic.
 func (r *typeResolver) aggKind(fnExp ast.Expr) aggKindT {
+	if a, isApply := fnExp.(*ast.Apply); isApply {
+		// A member of a built-in structure, such as "List.hd", is
+		// classified by its type, as a bare name is.
+		structure, member, isMember := structureMember(a)
+		if !isMember {
+			return aggPolymorphic
+		}
+		if t := r.memberType(structure, member); t != nil {
+			return aggKindOfType(t)
+		}
+		return aggPolymorphic
+	}
 	id, ok := fnExp.(*ast.ID)
 	if !ok {
 		return aggPolymorphic
@@ -228,6 +240,25 @@ func (r *typeResolver) aggKind(fnExp ast.Expr) aggKindT {
 		return aggUserUnknown
 	}
 	return aggKindOfType(b.Type)
+}
+
+// memberType is the type of a member of a top-level structure, or
+// nil if there is no such structure or member.
+func (r *typeResolver) memberType(structure, member string) types.Type {
+	b, ok := r.bindings[structure]
+	if !ok {
+		return nil
+	}
+	rec, ok := b.Type.(*types.Record)
+	if !ok {
+		return nil
+	}
+	for _, f := range rec.Fields {
+		if f.Label == member {
+			return f.Type
+		}
+	}
+	return nil
 }
 
 // aggKindOfType returns the aggregate kind of a function type: bag
