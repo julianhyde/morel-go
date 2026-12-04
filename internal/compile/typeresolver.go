@@ -271,9 +271,13 @@ func (r *typeResolver) overloadEnv(env typeEnv,
 	for name, insts := range overloads.instances {
 		env = &overTypeEnv{parent: env, name: name}
 		for _, inst := range insts {
-			v := r.u.Variable()
-			r.equiv(v, r.typeTerm(inst.Type, map[int]*unify.Var{}))
-			env = &instTypeEnv{parent: env, name: name, v: v}
+			instType := inst.Type
+			fresh := func() *unify.Var {
+				v := r.u.Variable()
+				r.equiv(v, r.typeTerm(instType, map[int]*unify.Var{}))
+				return v
+			}
+			env = &instTypeEnv{parent: env, name: name, fresh: fresh}
 		}
 	}
 	return env
