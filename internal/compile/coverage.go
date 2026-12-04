@@ -355,6 +355,8 @@ func (c *coverageChecker) walkExp(exp core.Exp) {
 		for _, a := range e.Args {
 			c.walkExp(a)
 		}
+	case *core.Local:
+		c.walkExp(e.Exp)
 	case *core.RangeList:
 		for _, item := range e.Items {
 			if item.Lo != nil {

@@ -102,6 +102,9 @@ const (
 	FunBindOp
 	FunMatchOp
 	LetOp
+	// LocalOp is a Core "local datatype t in e end": e, in the scope
+	// of a datatype that a "let" declared.
+	LocalOp
 	DatatypeDeclOp
 	TypeDeclOp
 	OverDeclOp
@@ -233,6 +236,7 @@ var opNames = map[Op]string{
 	FunBindOp:  "fun_bind",
 	FunMatchOp: "fun_match",
 	LetOp:      "let",
+	LocalOp:    "local",
 
 	DatatypeDeclOp:   "datatype_decl",
 	SignatureDeclOp:  "signature_decl",

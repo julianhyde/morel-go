@@ -87,14 +87,11 @@ ACCEPTED = {
     ),
     "optimize.smli": (
         75,
-        "`Sys.planEx` of a statement with a local datatype: morel-java "
-        "prints the `local datatype ... in ... end` the statement lives "
-        "in, and this port's Core has no such wrapper. And three "
-        "`Sys.plan` assertions of hash joins (hydromatic/morel#504), "
-        "commented out: two whose outer joins morel-java collects "
-        "through a tuple that this port's lowering takes apart, and one "
-        "where morel-java describes a condition that reads the ordinal "
-        "as `ordinal` alone.",
+        "three `Sys.plan` assertions of hash joins (hydromatic/morel#504), "
+        "commented out: two whose outer joins morel-java collects through a "
+        "tuple that this port's lowering takes apart, and one where "
+        "morel-java describes a condition that reads the ordinal as "
+        "`ordinal` alone.",
     ),
     "hybrid.smli": (
         296,

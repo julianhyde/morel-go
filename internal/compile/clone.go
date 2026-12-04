@@ -85,6 +85,10 @@ func cloneExp(e core.Exp, fresh map[*core.IDPat]*core.IDPat,
 		return &core.Let{Decl: decl, Exp: cloneExp(e.Exp, fresh)}
 	case *core.List:
 		return &core.List{T: e.T, Args: cloneExps(e.Args, fresh)}
+	case *core.Local:
+		return &core.Local{
+			DataType: e.DataType, Exp: cloneExp(e.Exp, fresh),
+		}
 	case *core.Ordinal:
 		if pat, ok := fresh[e.Pat]; ok {
 			return &core.Ordinal{T: e.T, Pat: pat}
