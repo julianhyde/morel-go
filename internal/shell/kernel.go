@@ -1403,7 +1403,15 @@ func (k *Kernel) executeTypeOnly(src string) string {
 		if err != nil {
 			return err.Error()
 		}
-		lines = append(lines, k.config.prettyType(pat.Name, typ))
+		// A value that uses an overloaded name at an abstract type has
+		// a qualified type, "{foo : 'a -> 'b} => 'a -> 'b", which is
+		// the type that ":t" reports.
+		qual, err := resolved.TypeMap.Qualify(pat)
+		if err != nil {
+			return err.Error()
+		}
+		lines = append(lines,
+			k.config.prettyType(pat.Name, qualifiedOrPlain(typ, qual)))
 		k.bind(pat.Name, typ)
 	}
 	return strings.Join(lines, "\n")

@@ -91,6 +91,19 @@ in
 end;
 > val it = (("four",3),("four",3)) : (string * int) * (string * int)
 
+(* -------------------------------------------------------------------
+ * A single overloaded name applied to an argument of unknown type also
+ * yields a qualified type (hydromatic/morel#426). *)
+:t
+let
+  over foo
+  val inst foo = fn i: int => i + 1
+  val inst foo = fn b: bool => not b
+in
+  fn r => foo r
+end;
+> val it : {foo : 'a -> 'b} => 'a -> 'b
+
 (*) At a concrete call site, if no instance matches, it is a type error.
 let
   over foo
