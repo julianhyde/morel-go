@@ -102,18 +102,15 @@ ACCEPTED = {
         75,
         "`Sys.planEx` of a statement with a local datatype: morel-java "
         "prints the `local datatype ... in ... end` the statement lives "
-        "in, and this port's Core has no such wrapper. And four `Sys.plan` "
-        "assertions of hash joins (hydromatic/morel#504), commented out: "
-        "two whose outer joins morel-java collects through a tuple that "
-        "this port's lowering takes apart, one that morel-java wraps in "
-        "`globalMarshal`, which this port does not have, and one where "
-        "morel-java describes a condition that reads the ordinal as "
-        "`ordinal` alone. And a `Sys.planEx` of a semi-join "
+        "in, and this port's Core has no such wrapper. And three "
+        "`Sys.plan` assertions of hash joins (hydromatic/morel#504), "
+        "commented out: two whose outer joins morel-java collects "
+        "through a tuple that this port's lowering takes apart, and one "
+        "where morel-java describes a condition that reads the ordinal "
+        "as `ordinal` alone. And a `Sys.planEx` of a semi-join "
         "(hydromatic/morel#518), commented out, whose right element "
         "morel-java names `r` in the join's header and `e` in its "
-        "condition. And a `Sys.plan` of `elem` against a constant "
-        "(hydromatic/morel#519), commented out, that morel-java wraps "
-        "in `globalMarshal`.",
+        "condition.",
     ),
     "hybrid.smli": (
         296,
