@@ -298,6 +298,24 @@ func (l *Let) Type() types.Type { return l.Exp.Type() }
 
 func (*Let) exp() {}
 
+// Local is "local datatype t in exp end": exp, in the scope of a
+// datatype that a "let" declared. It evaluates as exp does; it is
+// kept so that a plan shows where the datatype came from, as
+// morel-java's does. DataType is the datatype as it prints, with its
+// type variables, such as "'a tree".
+type Local struct {
+	DataType string
+	Exp      Exp
+}
+
+// Op implements Exp.
+func (*Local) Op() ast.Op { return ast.LocalOp }
+
+// Type implements Exp.
+func (l *Local) Type() types.Type { return l.Exp.Type() }
+
+func (*Local) exp() {}
+
 // IDPat is a pattern that binds a name.
 type IDPat struct {
 	T types.Type

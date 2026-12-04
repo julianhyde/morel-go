@@ -282,6 +282,10 @@ func (c *compiler) compileExp1(exp core.Exp) (eval.Code, error) {
 		return eval.Tuple(args), nil
 	case *core.Literal:
 		return literalCode(e), nil
+	case *core.Local:
+		// A "local" only scopes a datatype, which has no run-time
+		// presence.
+		return c.compileExp(e.Exp)
 	case *core.Ordinal:
 		// The counter is an ordinary hidden variable of the query
 		// that maintains it, so a use inside a function captures it
@@ -1405,6 +1409,8 @@ func (c *compiler) compileTail(exp core.Exp) (eval.Code, error) {
 		return c.compileCase(e, true)
 	case *core.Let:
 		return c.compileLet(e, true)
+	case *core.Local:
+		return c.compileTail(e.Exp)
 	default:
 		return c.compileExp(exp)
 	}

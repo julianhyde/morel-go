@@ -536,6 +536,12 @@ func (u *unparser) exp(e core.Exp, left, right int) {
 		})
 	case *core.Literal:
 		u.literal(e)
+	case *core.Local:
+		// As morel-java writes it: on one line, however long, and
+		// without parentheses.
+		u.put("local datatype " + e.DataType + " in ")
+		u.exp(e.Exp, 0, 0)
+		u.put(" end")
 	case *core.Ordinal:
 		// The row's position, which a node that counts its rows
 		// binds as "$ordinal".

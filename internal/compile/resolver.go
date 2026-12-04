@@ -3122,8 +3122,18 @@ func (r *resolver) flattenLet(env *coreEnv, decls []ast.Decl,
 	if len(decls) == 0 {
 		return r.toExp(env, exp)
 	}
-	if _, isDatatype := decls[0].(*ast.DatatypeDecl); isDatatype {
-		return r.flattenLet(env, decls[1:], exp)
+	if d, isDatatype := decls[0].(*ast.DatatypeDecl); isDatatype {
+		// The datatype is registered already; its scope is the rest
+		// of the "let", which the plan shows as one "local" per
+		// datatype, the first outermost.
+		body, err := r.flattenLet(env, decls[1:], exp)
+		if err != nil {
+			return nil, err
+		}
+		for _, b := range slices.Backward(d.Binds) {
+			body = &core.Local{DataType: localDataTypeName(b), Exp: body}
+		}
+		return body, nil
 	}
 	decl, env2, err := r.toDecl(env, decls[0])
 	if err != nil {
@@ -3134,6 +3144,19 @@ func (r *resolver) flattenLet(env *coreEnv, decls []ast.Decl,
 		return nil, err
 	}
 	return &core.Let{Decl: decl, Exp: body}, nil
+}
+
+// localDataTypeName is a datatype as a "local" prints it: its name,
+// after its type variables, as in "'a tree" and "('a, 'b) pair".
+func localDataTypeName(b ast.DatatypeBind) string {
+	switch len(b.TyVars) {
+	case 0:
+		return b.Name
+	case 1:
+		return b.TyVars[0] + " " + b.Name
+	default:
+		return "(" + strings.Join(b.TyVars, ", ") + ") " + b.Name
+	}
 }
 
 // charValue is the value of a character constant, from its

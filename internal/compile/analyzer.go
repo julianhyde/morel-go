@@ -302,6 +302,8 @@ func (a *analyzer) exp(e core.Exp) {
 		a.exp(e.Exp)
 	case *core.List:
 		a.exps(e.Args)
+	case *core.Local:
+		a.exp(e.Exp)
 	case *core.RangeList:
 		for _, item := range e.Items {
 			a.exp(item.Lo)

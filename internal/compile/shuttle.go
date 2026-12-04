@@ -102,6 +102,12 @@ func (r *rewriter) rewriteExp(e core.Exp) core.Exp {
 			return &core.List{T: e.T, Args: args}
 		}
 		return e
+	case *core.Local:
+		body := r.rewriteExp(e.Exp)
+		if body == e.Exp {
+			return e
+		}
+		return &core.Local{DataType: e.DataType, Exp: body}
 	case *core.RangeList:
 		return r.rewriteRangeList(e)
 	case *core.Tuple:
