@@ -18,6 +18,7 @@
 package compile
 
 import (
+	"slices"
 	"strconv"
 
 	"github.com/hydromatic/morel-go/internal/ast"
@@ -29,8 +30,14 @@ import (
 // argument ranges over the pre-group rows; or "elements", which is
 // the identity aggregate over the whole row ("Fn.id over
 // current").
+//
+// The argument sees the keys too. A key is a function of the row,
+// so the argument computes the ones it reads from the row, in a
+// "let" around it; for every row of a group, that is the group's
+// key.
 func (r *resolver) toAggNode(cur, keyEnv *coreEnv,
-	rowVars []*core.IDPat, n ast.Node, label string,
+	keys []core.GroupKey, rowVars []*core.IDPat, n ast.Node,
+	label string,
 ) (core.GroupAgg, error) {
 	t, err := r.typeMap.TypeOf(n)
 	if err != nil {
@@ -54,9 +61,35 @@ func (r *resolver) toAggNode(cur, keyEnv *coreEnv,
 		if err != nil {
 			return core.GroupAgg{}, err
 		}
-		arg, err := r.toExp(cur, n.A1)
+		// A key is bound under the row's variables, which hide a
+		// key of the same name.
+		argEnv := cur
+		argKeys := make([]*core.IDPat, len(keys))
+		for i, k := range keys {
+			if slices.ContainsFunc(rowVars, func(p *core.IDPat) bool {
+				return p.Name == k.Pat.Name
+			}) {
+				continue
+			}
+			argKeys[i] = &core.IDPat{T: k.Pat.T, Name: k.Pat.Name}
+			argEnv = argEnv.bind(argKeys[i])
+		}
+		arg, err := r.toExp(argEnv, n.A1)
 		if err != nil {
 			return core.GroupAgg{}, err
+		}
+		for i, argKey := range slices.Backward(argKeys) {
+			if argKey == nil || !containsRefID(arg, argKey) {
+				continue
+			}
+			arg = &core.Let{
+				Decl: &core.NonRecValDecl{
+					Pat:  argKey,
+					Exp:  keys[i].Exp,
+					Span: n.Span(),
+				},
+				Exp: arg,
+			}
 		}
 		return core.GroupAgg{
 			Pat:  &core.IDPat{T: t, Name: label},
@@ -78,7 +111,8 @@ func (r *resolver) toAggNode(cur, keyEnv *coreEnv,
 // hidden variable and computes the field from them in a following
 // yield.
 func (r *resolver) toComputeFields(cur, keyEnv *coreEnv,
-	rowVars []*core.IDPat, compute *ast.ComputeStep,
+	keys []core.GroupKey, rowVars []*core.IDPat,
+	compute *ast.ComputeStep,
 	fieldPats []*core.IDPat,
 ) ([]core.GroupAgg, []core.YieldField, []*core.IDPat, error) {
 	var aggs []core.GroupAgg
@@ -92,7 +126,7 @@ func (r *resolver) toComputeFields(cur, keyEnv *coreEnv,
 		if len(nodes) == 1 && nodes[0] == ast.Node(f.exp) {
 			// The field is exactly one aggregate; its result is
 			// the field.
-			agg, aggErr := r.toAggNode(cur, keyEnv, rowVars,
+			agg, aggErr := r.toAggNode(cur, keyEnv, keys, rowVars,
 				f.exp, f.label)
 			if aggErr != nil {
 				return nil, nil, nil, aggErr
@@ -105,8 +139,8 @@ func (r *resolver) toComputeFields(cur, keyEnv *coreEnv,
 		// computed from them.
 		aggEnv := keyEnv
 		for _, n := range nodes {
-			agg, aggErr := r.toAggNode(cur, keyEnv, rowVars, n,
-				"$agg_"+strconv.Itoa(len(aggs)))
+			agg, aggErr := r.toAggNode(cur, keyEnv, keys, rowVars,
+				n, "$agg_"+strconv.Itoa(len(aggs)))
 			if aggErr != nil {
 				return nil, nil, nil, aggErr
 			}

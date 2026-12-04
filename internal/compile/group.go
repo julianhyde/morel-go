@@ -38,7 +38,7 @@ const elementsName = "elements"
 // It returns the row's fields and element type.
 func (r *typeResolver) deduceGroup(stepEnv typeEnv,
 	group *ast.GroupStep, compute *ast.ComputeStep,
-	inputElem, inputOrd unify.Term,
+	rowFields []labelTerm, inputElem, inputOrd unify.Term,
 ) ([]labelTerm, unify.Term, error) {
 	err := validateGroup(group, compute)
 	if err != nil {
@@ -52,7 +52,7 @@ func (r *typeResolver) deduceGroup(stepEnv typeEnv,
 	elem := keyElem
 	if compute != nil {
 		aggFields, err := r.deduceCompute(stepEnv, compute.Exp,
-			keyFields, inputElem, inputOrd)
+			keyFields, rowFields, inputElem, inputOrd)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -83,12 +83,16 @@ func (r *typeResolver) deduceGroup(stepEnv typeEnv,
 // clause is typed in an environment extended with the group keys
 // and "elements" bound to the input collection.
 func (r *typeResolver) deduceCompute(stepEnv typeEnv,
-	computeExp ast.Expr, keyFields []labelTerm,
+	computeExp ast.Expr, keyFields, rowFields []labelTerm,
 	inputElem, inputOrd unify.Term,
 ) ([]labelTerm, error) {
 	aggEnv := bindFields(stepEnv, keyFields)
+	// An aggregate's argument is typed per input row, with the keys
+	// in scope too: a key's value for a row is its group's. A
+	// variable of the row hides a key of the same name.
 	frame := &computeFrame{
-		elem: inputElem, ord: inputOrd, argEnv: stepEnv,
+		elem: inputElem, ord: inputOrd,
+		argEnv: bindFields(aggEnv, rowFields),
 	}
 	r.computeFrames = append(r.computeFrames, frame)
 	defer func() {

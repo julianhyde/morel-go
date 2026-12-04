@@ -1585,8 +1585,8 @@ func (r *resolver) toGroupStep(cur *coreEnv,
 		}
 	}
 	// Keys are in scope in aggregate functions and residual
-	// expressions, but not in "over" arguments, which range over
-	// the pre-group rows.
+	// expressions; and in "over" arguments, which range over the
+	// pre-group rows, where toAggNode computes them from the row.
 	keyEnv := cur
 	for _, k := range keys {
 		keyEnv = keyEnv.bind(k.Pat)
@@ -1600,7 +1600,7 @@ func (r *resolver) toGroupStep(cur *coreEnv,
 	if compute != nil {
 		var err error
 		aggs, residuals, fieldPats, err = r.toComputeFields(
-			cur, keyEnv, rowVars, compute, fieldPats)
+			cur, keyEnv, keys, rowVars, compute, fieldPats)
 		if err != nil {
 			return nil, nil, nil, err
 		}

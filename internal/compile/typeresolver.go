@@ -656,7 +656,7 @@ type computeFrame struct {
 }
 
 // deduceOver types an aggregate "fn over arg": the argument is
-// typed per pre-group row (keys are not in scope inside it), and
+// typed per pre-group row, with the group's keys in scope, and
 // the function maps a collection of argument values to the
 // result, the collection's kind linked to the input's orderedness
 // by the function's kind.
