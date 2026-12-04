@@ -509,7 +509,7 @@ func (r *resolver) toExp(env *coreEnv, exp ast.Expr) (core.Exp,
 				nil
 		}
 		if pat := env.get(e.Name); pat != nil {
-			return &core.ID{Pat: pat, Span: e.Span()}, nil
+			return r.withDicts(env, e, &core.ID{Pat: pat, Span: e.Span()})
 		}
 		if con, ok := r.toCon(e.Name, t); ok {
 			return con, nil
@@ -521,8 +521,8 @@ func (r *resolver) toExp(env *coreEnv, exp ast.Expr) (core.Exp,
 		// variable. Minting a site apiece made the second read
 		// as a variable of its own, and a plan named it
 		// `scott_1`.
-		return &core.ID{Pat: r.freePat(e.Name, t), Span: e.Span()},
-			nil
+		return r.withDicts(env, e,
+			&core.ID{Pat: r.freePat(e.Name, t), Span: e.Span()})
 	case *ast.If:
 		return r.toIf(env, e, t)
 	case *ast.InfixCall:
@@ -650,17 +650,6 @@ func (r *resolver) toApply(env *coreEnv, apply *ast.Apply,
 	fn, err := r.toExp(env, apply.Fn)
 	if err != nil {
 		return nil, err
-	}
-	// If the function is a qualified-typed binding, supply its
-	// dictionaries (the instances selected from the now-concrete use
-	// type) as curried arguments ahead of the real argument
-	// (hydromatic/morel#426, dictionary passing).
-	if id, ok := apply.Fn.(*ast.ID); ok {
-		dicts, useType, derr := r.dictionaryArgsForUse(env, id, apply.Fn)
-		if derr != nil {
-			return nil, derr
-		}
-		fn = applyDicts(fn, dicts, useType, apply.Span(), r.typeMap.sys)
 	}
 	arg, err := r.toExp(env, apply.Arg)
 	if err != nil {
@@ -955,6 +944,23 @@ func (r *resolver) toOverloadApply(env *coreEnv, apply *ast.Apply,
 	}, nil
 }
 
+// withDicts supplies the dictionaries of a qualified-typed binding
+// at a use of it (hydromatic/morel#426, dictionary passing): its
+// value takes one dictionary per predicate, as curried arguments,
+// before its real argument. This is so wherever the binding is named,
+// whether it is applied ("useInc 7") or not ("val aliasInc =
+// useInc"); a use that is not a qualified binding is returned as it
+// is.
+func (r *resolver) withDicts(env *coreEnv, id *ast.ID, ref core.Exp) (
+	core.Exp, error,
+) {
+	dicts, useType, err := r.dictionaryArgsForUse(env, id, id)
+	if err != nil {
+		return nil, err
+	}
+	return applyDicts(ref, dicts, useType, id.Span(), r.typeMap.sys), nil
+}
+
 // toCoreWithDictionaries compiles the value of a qualified binding,
 // introducing one dictionary parameter per predicate. Inside exp, an
 // overloaded name used at an abstract type compiles to a reference to
@@ -1058,6 +1064,13 @@ func (r *resolver) dictionaryArgsForUse(env *coreEnv, id *ast.ID,
 			}
 		}
 		predArgType := substType(r.typeMap.sys, pfn.Param, subst)
+		if dictPat, forward := r.dictionaryParams[p.Name]; forward &&
+			hasTypeVar(predArgType) {
+			// A use at an abstract type inside another qualified
+			// value: forward the dictionary that value was given.
+			dicts = append(dicts, &core.ID{Pat: dictPat})
+			continue
+		}
 		inst, ok := r.selectInstance(p.Name, predArgType)
 		if !ok {
 			return nil, nil, &Error{
