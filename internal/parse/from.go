@@ -181,9 +181,10 @@ func (p *Parser) yieldAllStep() ([]ast.FromStep, error) {
 	}, nil
 }
 
-// yieldAllBinder recognizes "name in" after "yieldAll".
+// yieldAllBinder recognizes "name in" after "yieldAll". The name
+// may be a quoted identifier.
 func (p *Parser) yieldAllBinder() (string, error) {
-	if p.tok.Kind != token.Ident {
+	if p.tok.Kind != token.Ident && p.tok.Kind != token.QuotedIdent {
 		return "", nil
 	}
 	kind, err := p.peek()
@@ -191,6 +192,9 @@ func (p *Parser) yieldAllBinder() (string, error) {
 		return "", err
 	}
 	binder := p.tok.Text
+	if p.tok.Kind == token.QuotedIdent {
+		binder = unquoteIdent(binder)
+	}
 	err = p.next()
 	if err != nil {
 		return "", err
