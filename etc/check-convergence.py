@@ -91,12 +91,6 @@ ACCEPTED = {
         "are out of order; a `compute` that names its group's key; and "
         "the numbering of type variables in an error message.",
     ),
-    "such-that.smli": (
-        16,
-        "one statement, a bounded transitive closure whose recursive "
-        "rule counts its depth in arithmetic: this port's inversion of "
-        "the recursive function yields a row short of the depth column.",
-    ),
     "optimize.smli": (
         75,
         "`Sys.planEx` of a statement with a local datatype: morel-java "
