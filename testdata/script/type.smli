@@ -572,6 +572,20 @@ fun firstOrSecond (e1 :: e2 :: rest): int = e2
 >   raised at: stdIn:1.5-2.36
 > val firstOrSecond = fn : int list -> int
 
+(*
+sml-nj gives the following error:
+stdIn:1.6-2.32 Error: parameter or result constraints of clauses don't agree [tycon mismatch]
+  this clause:      'Z option -> string list
+  previous clauses:      'Z option -> int list
+  in declaration:
+    f = (fn NONE => nil: int list
+          | SOME x => nil: string list)
+*)
+fun f NONE:int list = []
+  | f (SOME x):string list = [];
+> stdIn:1.5-2.32 Error: parameter or result constraints of clauses don't agree [tycon mismatch]
+>   raised at: stdIn:1.5-2.32
+
 (* typeof --------------------------------------------------------- *)
 
 (*) Annotations that use 'typeof'

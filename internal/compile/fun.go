@@ -35,15 +35,19 @@ import (
 //	fun gcd (a, 0) = a | gcd (a, b) = gcd (b, a mod b)
 //
 // become a "case" over a tuple of fresh variables.
-func funToVal(funDecl *ast.FunDecl) *ast.ValDecl {
+func funToVal(funDecl *ast.FunDecl) (*ast.ValDecl, error) {
 	binds := make([]*ast.ValBind, len(funDecl.Binds))
 	for i, funBind := range funDecl.Binds {
-		binds[i] = funBindToValBind(funBind)
+		var err error
+		binds[i], err = funBindToValBind(funBind)
+		if err != nil {
+			return nil, err
+		}
 	}
-	return ast.NewValDecl(funDecl.Span(), true, false, binds)
+	return ast.NewValDecl(funDecl.Span(), true, false, binds), nil
 }
 
-func funBindToValBind(funBind *ast.FunBind) *ast.ValBind {
+func funBindToValBind(funBind *ast.FunBind) (*ast.ValBind, error) {
 	span := funBind.Span()
 	name := funBind.Matches[0].Name
 	var vars []ast.Pat
@@ -62,13 +66,31 @@ func funBindToValBind(funBind *ast.FunBind) *ast.ValBind {
 			vars = append(vars, ast.NewIDPat(span, varNames[i]))
 		}
 		matches := make([]*ast.Match, len(funBind.Matches))
+		var prev *ast.FunMatch
 		for i, funMatch := range funBind.Matches {
 			matches[i] = ast.NewMatch(funMatch.Span(),
 				patTuple(funMatch.Span(), funMatch.Pats),
 				funMatch.Exp)
-			if funMatch.ReturnType != nil {
-				returnType = funMatch.ReturnType
+			if funMatch.ReturnType == nil {
+				continue
 			}
+			// The clauses' result constraints must be the same type,
+			// as written: "fun f NONE: int list = [] | f (SOME x):
+			// string list = []" is an error, as in SML/NJ, not a
+			// conflict for unification to report.
+			if prev != nil && ast.UnparseType(funMatch.ReturnType) !=
+				ast.UnparseType(prev.ReturnType) {
+				return nil, &Error{
+					Span: token.Span{
+						Start: prev.Span().Start,
+						End:   funMatch.Span().End,
+					},
+					Msg: "parameter or result constraints of clauses " +
+						"don't agree [tycon mismatch]",
+				}
+			}
+			returnType = funMatch.ReturnType
+			prev = funMatch
 		}
 		exp = ast.NewCase(span, idTuple(span, varNames),
 			matches)
@@ -80,7 +102,7 @@ func funBindToValBind(funBind *ast.FunBind) *ast.ValBind {
 		match := ast.NewMatch(span, v, exp)
 		exp = ast.NewFn(span, []*ast.Match{match})
 	}
-	return ast.NewValBind(span, ast.NewIDPat(span, name), exp)
+	return ast.NewValBind(span, ast.NewIDPat(span, name), exp), nil
 }
 
 // idTuple converts variable names to a variable reference or a
