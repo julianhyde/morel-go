@@ -103,6 +103,16 @@ func TypeString(name, src string) (ast.Type, error) {
 	return t, nil
 }
 
+// Empty reports whether a source holds no statement: nothing but
+// whitespace and comments.
+func Empty(name, src string) (bool, error) {
+	p, err := NewParser(name, src)
+	if err != nil {
+		return false, err
+	}
+	return p.tok.Kind == token.EOF, nil
+}
+
 // DeclOrExpr parses src as a declaration or an expression.
 func DeclOrExpr(name, src string) (ast.Node, error) {
 	p, err := NewParser(name, src)

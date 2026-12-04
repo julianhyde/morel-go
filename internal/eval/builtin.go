@@ -871,6 +871,14 @@ func parseTree(arg Val) (Val, error) {
 	if !ok {
 		panic("parseTree: argument is not a string")
 	}
+	empty, err := parse.Empty("parseTree", s)
+	if err != nil {
+		return nil, err
+	}
+	if empty {
+		// No statement, so no tree: what morel-java prints.
+		return "()", nil
+	}
 	n, err := parse.DeclOrExpr("parseTree", s)
 	if err != nil {
 		return nil, err
