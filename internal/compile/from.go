@@ -255,6 +255,7 @@ func (st *fromState) step(step ast.FromStep) error {
 	case *ast.IntoStep:
 		return st.intoStep(s)
 	case *ast.OrderStep:
+		r.checkOrderRecords(s.Exp)
 		err := r.deduceExp(st.env, s.Exp, r.u.Variable())
 		if err != nil {
 			return err

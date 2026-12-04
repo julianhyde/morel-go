@@ -56,6 +56,9 @@ const (
 type Resolved struct {
 	Decl    ast.Decl
 	TypeMap *TypeMap
+	// Warnings are what deduction noticed but did not reject, in
+	// source order.
+	Warnings []Warning
 }
 
 // Deduce infers a type for every node of a declaration, in an
@@ -159,6 +162,9 @@ func deduceOnce(sys *types.System, bindings []Binding,
 		return nil, true, nil
 	}
 	resolved, err := r.unify(sys, decl, decl2)
+	if resolved != nil {
+		resolved.Warnings = r.warnings
+	}
 	if !final && r.fieldsLearned {
 		// Unification told a record modifier the fields of its base.
 		// The tree we have just deduced still contains the record,
@@ -540,6 +546,8 @@ const (
 // generates term equivalences from the structure of the tree,
 // and hands them to the unifier.
 type typeResolver struct {
+	// warnings are what this pass noticed but did not reject.
+	warnings     []Warning
 	sys          *types.System
 	u            *unify.Unifier
 	bindings     map[string]*Binding

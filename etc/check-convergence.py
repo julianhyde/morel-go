@@ -86,10 +86,10 @@ ACCEPTED = {
     ),
     "relational.smli": (
         70,
-        "`Sys.plan` text, which names the step list this port runs; the "
-        "warning morel-java gives for sorting on a record whose fields "
-        "are out of order; a `compute` that names its group's key; and "
-        "the numbering of type variables in an error message.",
+        "a `compute` whose aggregate's argument names its group's key; "
+        "and the Calcite plan that `Sys.plan` prints for a query in "
+        "hybrid mode, which this port, having no Calcite, does not "
+        "print.",
     ),
     "optimize.smli": (
         75,
