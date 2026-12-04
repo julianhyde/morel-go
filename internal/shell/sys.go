@@ -308,10 +308,19 @@ func (k *Kernel) sysBuiltins() map[string]eval.Val {
 			s, _ := arg.(string)
 			return compile.VariantParse(s, k.sys)
 		}),
+		// "Test.bagSum" and "Test.listSum" are "sum" with a narrower
+		// type; the compiler replaces each with "sum" for its
+		// element type, as it does "Relational.sum".
+		"Test.bagSum": eval.SumFn(int32(0)),
+		"Test.foo": eval.Fn(func(arg eval.Val) (eval.Val, error) {
+			i, _ := arg.(int32)
+			return i + 1, nil
+		}),
 		"Test.highlight": eval.Fn(func(arg eval.Val) (eval.Val, error) {
 			s, _ := arg.(string)
 			return Highlight(s), nil
 		}),
+		"Test.listSum": eval.SumFn(int32(0)),
 		"Test.tick": eval.Fn(func(arg eval.Val) (eval.Val, error) {
 			if k.ticks == nil {
 				return nil, failf("call Test.zeroTicks first")

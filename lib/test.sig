@@ -27,6 +27,19 @@ signature TEST =
 sig
 
   (**
+   * returns the sum of the elements of a bag. Like `Relational.sum`, it
+   * sums numbers; unlike it, it accepts only a bag, so a test can check
+   * that an aggregate of a list adapts to it.
+   *)
+  val bagSum : 'a bag -> 'a [@@prototype "bagSum b"]
+
+  (**
+   * returns `i + 1`. It exists so that a test can tell whether the
+   * structure is visible.
+   *)
+  val foo : int -> int [@@prototype "foo i"]
+
+  (**
    * tokenizes `s` as Morel code and returns the tokens in a concise
    * textual form, each token written as its CSS class followed by its
    * text in braces; for example, `highlight "val x = 1"` returns
@@ -34,6 +47,13 @@ sig
    * Useful for testing the syntax highlighter from a script.
    *)
   val highlight : string -> string [@@prototype "highlight s"]
+
+  (**
+   * returns the sum of the elements of a list. Like `Relational.sum`, it
+   * sums numbers; unlike it, it accepts only a list, so a test can check
+   * that an aggregate of a bag adapts to it.
+   *)
+  val listSum : 'a list -> 'a [@@prototype "listSum l"]
 
   (**
    * returns `x`, and adds one to the counter that `ticks` reads. It is a

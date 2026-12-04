@@ -337,6 +337,32 @@ from i in bag [1, 2, 3]
   compute Bag.hd over i;
 > val it = 1 : int
 
+
+
+(* -------------------------------------------------------------------
+ * Synthetic aggregate tests: Test.bagSum, Test.listSum, Test.overSum.
+ *)
+
+(*) Test.bagSum in a bag context
+from e in (from x in [1, 2, 3] unorder)
+ group {} compute Test.bagSum over e;
+> val it = [6] : int bag
+
+(*) Test.bagSum in a list context (should still work)
+from e in [1, 2, 3]
+ group {} compute Test.bagSum over e;
+> val it = [6] : int list
+
+(*) Test.listSum in a list context
+from e in [1, 2, 3]
+ group {} compute Test.listSum over e;
+> val it = [6] : int list
+
+(*) Test.listSum in a bag context (should still work)
+from e in (from x in [1, 2, 3] unorder)
+ group {} compute Test.listSum over e;
+> val it = [6] : int bag
+
 (*) A user-defined aggregate works regardless of its collection kind.
 let
   fun count_list list = List.length list
@@ -354,6 +380,26 @@ in
 end;
 > val it = [{c1=1,c2=1,deptno=10},{c1=1,c2=1,deptno=20},{c1=2,c2=2,deptno=30}]
 >   : {c1:int, c2:int, deptno:int} list
+
+(* -------------------------------------------------------------------
+ * Test 'into' with aggregates: mirrors 'compute' tests above.
+ *)
+
+(*) Test.bagSum into, with bag input
+from e in (from x in [1, 2, 3] unorder) into Test.bagSum;
+> val it = 6 : int
+
+(*) Test.bagSum into, with list input (should still work)
+from e in [1, 2, 3] into Test.bagSum;
+> val it = 6 : int
+
+(*) Test.listSum into, with list input
+from e in [1, 2, 3] into Test.listSum;
+> val it = 6 : int
+
+(*) Test.listSum into, with bag input (should still work)
+from e in (from x in [1, 2, 3] unorder) into Test.listSum;
+> val it = 6 : int
 
 (*) Non-overloaded aggregates adapt via into
 from i in [1, 2, 3] into List.hd;

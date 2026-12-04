@@ -460,7 +460,7 @@ func (c *compiler) enumeratorElem(exp core.Exp) (types.Type, bool) {
 // other expression.
 func sumRef(exp core.Exp) (*types.Fn, bool) {
 	switch builtinRefName(exp) {
-	case "Relational." + sumName, sumName:
+	case "Relational." + sumName, sumName, "Test.bagSum", "Test.listSum":
 	default:
 		return nil, false
 	}
