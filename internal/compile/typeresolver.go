@@ -1415,7 +1415,11 @@ func (r *typeResolver) deduceDecl(env typeEnv, decl ast.Decl,
 		return decl, nil
 	case *ast.FunDecl:
 		r.registerUserMethods(d)
-		return r.deduceValDecl(env, funToVal(d), termMap)
+		valDecl, err := funToVal(d)
+		if err != nil {
+			return nil, err
+		}
+		return r.deduceValDecl(env, valDecl, termMap)
 	case *ast.OverDecl:
 		*termMap = append(*termMap,
 			patTerm{name: d.Pat.Name, kind: ptOver})
