@@ -206,6 +206,7 @@ func NewKernel(name string) *Kernel {
 	for i := range result.Bindings {
 		adaptRelationalAggregates(sys, &result.Bindings[i])
 		adaptSysFile(sys, &result.Bindings[i])
+		adaptSparkCatalog(sys, &result.Bindings[i])
 	}
 	bindings = append(bindings, result.Bindings...)
 	config := DefaultConfig()
@@ -624,6 +625,48 @@ func adaptSysFile(sys *types.System, b *compile.Binding) {
 		fields[i] = f
 		if f.Label == compile.FileName {
 			fields[i].Type = sys.ProgressiveRecord(nil)
+		}
+	}
+	b.Type = sys.Record(fields)
+}
+
+// adaptSparkCatalog rewrites the "Spark" structure's catalog, the
+// result of "catalog" and the "catalog" field of the record that
+// "connect" and "connectDefault" return, to "{...}", as
+// adaptSysFile does for "Sys.file": the signature file writes "{}".
+func adaptSparkCatalog(sys *types.System, b *compile.Binding) {
+	const catalogLabel = "catalog"
+	if b.Name != "Spark" {
+		return
+	}
+	record, ok := b.Type.(*types.Record)
+	if !ok {
+		return
+	}
+	catalog := sys.ProgressiveRecord(nil)
+	fields := make([]types.Field, len(record.Fields))
+	for i, f := range record.Fields {
+		fields[i] = f
+		fn, ok := f.Type.(*types.Fn)
+		if !ok {
+			continue
+		}
+		switch f.Label {
+		case catalogLabel:
+			fields[i].Type = sys.Fn(fn.Param, catalog)
+		case "connect", "connectDefault":
+			result, ok := fn.Result.(*types.Record)
+			if !ok {
+				continue
+			}
+			resultFields := make([]types.Field, len(result.Fields))
+			for j, rf := range result.Fields {
+				resultFields[j] = rf
+				if rf.Label == catalogLabel {
+					resultFields[j].Type = catalog
+				}
+			}
+			fields[i].Type = sys.Fn(fn.Param, sys.Record(resultFields))
 		}
 	}
 	b.Type = sys.Record(fields)
