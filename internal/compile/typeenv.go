@@ -156,6 +156,11 @@ type instTypeEnv struct {
 	parent typeEnv
 	name   string
 	v      *unify.Var
+	// fresh, if not nil, makes a new instance variable for each use,
+	// so that a polymorphic instance from an earlier statement, such
+	// as "'a option -> 'a list", can be used at a different type by
+	// each call; v is then unused.
+	fresh func() *unify.Var
 }
 
 func (e *instTypeEnv) get(r *typeResolver, name string) (
@@ -170,7 +175,11 @@ func (e *instTypeEnv) peek(name string) (unify.Term, bool) {
 
 func (e *instTypeEnv) overloads(name string) []*unify.Var {
 	if name == e.name {
-		return append([]*unify.Var{e.v}, e.parent.overloads(name)...)
+		v := e.v
+		if e.fresh != nil {
+			v = e.fresh()
+		}
+		return append([]*unify.Var{v}, e.parent.overloads(name)...)
 	}
 	return e.parent.overloads(name)
 }
