@@ -57,7 +57,7 @@ func (r *resolver) toAggNode(cur, keyEnv *coreEnv,
 			Span: n.Span(),
 		}, nil
 	case *ast.InfixCall:
-		fn, err := r.toExp(keyEnv, n.A0)
+		fn, err := r.toAggFn(keyEnv, n.A0)
 		if err != nil {
 			return core.GroupAgg{}, err
 		}

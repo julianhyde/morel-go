@@ -944,6 +944,38 @@ func (r *resolver) toOverloadApply(env *coreEnv, apply *ast.Apply,
 	}, nil
 }
 
+// toAggFn converts the function of an aggregate. An overloaded name,
+// such as "overAgg" after "over overAgg", becomes the instance that
+// its resolved type chose: the one whose parameter is the collection
+// it is applied to.
+func (r *resolver) toAggFn(env *coreEnv, exp ast.Expr) (core.Exp, error) {
+	id, isID := exp.(*ast.ID)
+	if !isID || !r.overloads.IsOverloaded(id.Name) ||
+		env.get(id.Name) != nil {
+		return r.toExp(env, exp)
+	}
+	t, err := r.typeMap.TypeOf(exp)
+	if err != nil {
+		return nil, err
+	}
+	fn, isFn := t.(*types.Fn)
+	if !isFn {
+		return nil, &Error{
+			Span: id.Span(),
+			Msg:  "aggregate '" + id.Name + "' is not a function",
+		}
+	}
+	inst, ok := r.selectInstance(id.Name, fn.Param)
+	if !ok {
+		return nil, &Error{
+			Span: id.Span(),
+			Msg: "no unique instance of overloaded '" + id.Name +
+				"' for argument type " + fn.Param.String(),
+		}
+	}
+	return &core.ID{Pat: inst.HiddenPat, Span: id.Span()}, nil
+}
+
 // withDicts supplies the dictionaries of a qualified-typed binding
 // at a use of it (hydromatic/morel#426, dictionary passing): its
 // value takes one dictionary per predicate, as curried arguments,
@@ -1526,7 +1558,7 @@ func (r *resolver) toQueryStep(env, cur *coreEnv,
 		// expression of the root scope, not the query row's -- the
 		// query variables are out of scope inside it.
 		fn, err := r.beforeFirstRow(func() (core.Exp, error) {
-			return r.toExp(env, s.Exp)
+			return r.toAggFn(env, s.Exp)
 		})
 		return []core.FromStep{&core.Into{Fn: fn}}, cur, true, err
 	case *ast.OrderStep:

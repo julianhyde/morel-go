@@ -163,14 +163,52 @@ func (r *typeResolver) deduceAggregate(aggEnv typeEnv,
 		}
 	}
 	vAgg := r.u.Variable()
-	err := r.deduceExp(aggEnv, fnExp, vAgg)
+	overloaded, err := r.deduceAggFn(aggEnv, fnExp, vAgg)
 	if err != nil {
 		return err
 	}
 	cArg := r.u.Variable()
 	r.equiv(vAgg, r.fnTerm(cArg, v))
-	r.linkAggOrderedness(fnExp, cArg, vArg, inputOrd)
+	if overloaded {
+		r.equiv(cArg, r.collectionTerm(vArg, r.asOrdVar(inputOrd)))
+	} else {
+		r.linkAggOrderedness(fnExp, cArg, vArg, inputOrd)
+	}
 	return nil
+}
+
+// deduceAggFn types the function of an aggregate, and reports
+// whether it is an overloaded name, such as "overAgg" after "over
+// overAgg". An overloaded name is typed as a call of it would be: a
+// constraint chooses the instance whose parameter the collection it
+// is applied to matches. Its collection follows the input's
+// orderedness, so that a list input chooses an instance that takes a
+// list, and a bag input one that takes a bag.
+func (r *typeResolver) deduceAggFn(env typeEnv, fnExp ast.Expr,
+	vAgg *unify.Var,
+) (bool, error) {
+	id, isID := fnExp.(*ast.ID)
+	if !isID {
+		return false, r.deduceExp(env, fnExp, vAgg)
+	}
+	insts := env.overloads(id.Name)
+	if insts == nil {
+		return false, r.deduceExp(env, fnExp, vAgg)
+	}
+	vParam := r.u.Variable()
+	vResult := r.u.Variable()
+	r.equiv(vAgg, r.fnTerm(vParam, vResult))
+	argResults := make([]unify.TermPair, len(insts))
+	for i, iv := range insts {
+		vP := r.u.Variable()
+		vR := r.u.Variable()
+		r.equiv(iv, r.fnTerm(vP, vR))
+		argResults[i] = unify.TermPair{Left: vP, Right: vR}
+	}
+	r.constraints = append(r.constraints,
+		unify.OverloadNamed(id.Name, vParam, vResult, argResults))
+	r.reg(fnExp, vAgg)
+	return true, nil
 }
 
 // linkAggOrderedness constrains an aggregate function's collection

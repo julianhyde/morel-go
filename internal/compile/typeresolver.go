@@ -688,13 +688,17 @@ func (r *typeResolver) deduceOver(env typeEnv, call *ast.InfixCall,
 		return err
 	}
 	vAgg := r.u.Variable()
-	err = r.deduceExp(env, call.A0, vAgg)
+	overloaded, err := r.deduceAggFn(env, call.A0, vAgg)
 	if err != nil {
 		return err
 	}
 	cArg := r.u.Variable()
 	r.equiv(vAgg, r.fnTerm(cArg, v))
-	r.linkAggOrderedness(call.A0, cArg, vArg, frame.ord)
+	if overloaded {
+		r.equiv(cArg, r.collectionTerm(vArg, r.asOrdVar(frame.ord)))
+	} else {
+		r.linkAggOrderedness(call.A0, cArg, vArg, frame.ord)
+	}
 	r.reg(call, v)
 	return nil
 }
