@@ -692,6 +692,11 @@ func (w *work) subConstraints(variable *Var, term Term) error {
 		if changes > 0 {
 			switch len(c.candidates) {
 			case 0:
+				if c.name != "" {
+					return errors.New("no instance of '" + c.name +
+						"' matches argument type '" +
+						renderCollection(c.arg, varNames{}) + "'")
+				}
 				return errors.New("no valid overloads")
 			case 1:
 				candidate := c.candidates[0]

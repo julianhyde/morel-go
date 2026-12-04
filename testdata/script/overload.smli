@@ -91,6 +91,16 @@ in
 end;
 > val it = (("four",3),("four",3)) : (string * int) * (string * int)
 
+(*) At a concrete call site, if no instance matches, it is a type error.
+let
+  over foo
+  val inst foo = fn i: int => i
+in
+  foo "x"
+end;
+> stdIn:1.1-6.4 Error: Cannot deduce type: no instance of 'foo' matches argument type 'string'
+>   raised at: stdIn:1.1-6.4
+
 (* -------------------------------------------------------------------
  * A qualified value can be aliased, and can be used inside another
  * qualified value; the dictionaries are forwarded. *)
@@ -139,6 +149,17 @@ in
 end;
 > val it = (true,2,false) : bool * int * bool
 
+(* Same overloads as previous, call with string argument, get no match. *)
+let
+  over o1
+  val inst o1 = fn i: int => i
+  val inst o1 = fn b: bool => b
+in
+  o1 "a string"
+end;
+> stdIn:1.1-7.4 Error: Cannot deduce type: no instance of 'o1' matches argument type 'string'
+>   raised at: stdIn:1.1-7.4
+
 (* As previous, but at top level. *)
 over o1a;
 > over o1a
@@ -150,6 +171,9 @@ o1a true;
 > val it = false : bool
 o1a 1;
 > val it = 18 : int
+o1a "a string";
+> stdIn:1.1-1.15 Error: Cannot deduce type: no instance of 'o1a' matches argument type 'string'
+>   raised at: stdIn:1.1-1.15
 
 (* As previous, but with an empty environment. The number of variables in the
  * environment can cause subtle differences in behavior, so we test it both
