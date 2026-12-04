@@ -82,8 +82,9 @@ JAVA_PREFIX = "src/test/resources/script/"
 ACCEPTED = {
     "built-in/sys.smli": (
         52,
-        "`Sys.plan` text, `Sys.parseTree`, and the product name and "
-        "banner, which are this port's own.",
+        "`Sys.plan` text, `Sys.parseTree`, and the `Spark` structure and "
+        "the `sparkFallback` and `sparkPushDown` properties, which this "
+        "port does not have.",
     ),
     "relational.smli": (
         70,
