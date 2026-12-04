@@ -339,13 +339,19 @@ func (p *Parser) recordPat() (ast.Pat, error) {
 	return ast.NewRecordPat(span, fields, ellipsis), nil
 }
 
+// recordPatField parses a field of a record pattern: "label = pat",
+// or "label" alone, short for "label = label". A label is a name, a
+// quoted identifier, or a numeric label such as "1", as in a record
+// expression.
 func (p *Parser) recordPatField() (ast.PatField, error) {
-	err := p.expect(token.Ident)
-	if err != nil {
-		return ast.PatField{}, err
+	if !p.labelStart() {
+		return ast.PatField{}, p.expect(token.Ident)
 	}
 	label := p.tok
-	err = p.next()
+	if label.Kind == token.QuotedIdent {
+		label.Text = unquoteIdent(label.Text)
+	}
+	err := p.next()
 	if err != nil {
 		return ast.PatField{}, err
 	}

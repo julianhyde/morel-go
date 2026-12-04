@@ -32,6 +32,12 @@
 > val it = false : bool
 ("a", false) = {1 = "a", 2 = true};
 > val it = false : bool
+
+(* A tuple is a record whose labels are ordinals, so a record pattern
+ * matches one, and a modifier applies to one. *)
+val {1=a,2=b} = ("a", true);
+> val a = "a" : string
+> val b = true : bool
 {("a", true) replace 1 = "b"};
 > val it = ("b",true) : string * bool
 {("a", true) remove 2};
