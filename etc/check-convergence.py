@@ -107,10 +107,7 @@ ACCEPTED = {
         "commented out: two whose outer joins morel-java collects "
         "through a tuple that this port's lowering takes apart, and one "
         "where morel-java describes a condition that reads the ordinal "
-        "as `ordinal` alone. And a `Sys.planEx` of a semi-join "
-        "(hydromatic/morel#518), commented out, whose right element "
-        "morel-java names `r` in the join's header and `e` in its "
-        "condition.",
+        "as `ordinal` alone.",
     ),
     "hybrid.smli": (
         296,
