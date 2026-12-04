@@ -48,7 +48,11 @@ func TestStructureScripts(t *testing.T) {
 	// scripts that use them -- "Test.highlight" by "highlight.smli"
 	// -- as they are in morel-java, which has no "built-in/test.smli"
 	// either.
-	exempt := map[string]bool{"test.sig": true}
+	// "Spark" is inert in morel-go, which has no Spark adapter; it
+	// exists so that a script sees morel-java's environment, and
+	// "built-in/spark.smli" is deferred with the other Spark scripts
+	// (see "etc/check-convergence.py").
+	exempt := map[string]bool{"spark.sig": true, "test.sig": true}
 	var missing []string
 	for _, sig := range sigs {
 		name := sig.Name()

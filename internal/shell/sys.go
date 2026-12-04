@@ -193,6 +193,8 @@ var sysProps = map[string]sysProp{
 	rawStringsProp:       {nil, intProp, tNonNegIntOpt},
 	"relationalize":      {text("false"), boolProp, tBool},
 	"scriptDirectory":    {nil, fileProp, tFile},
+	"sparkFallback":      {text("true"), boolProp, tBool},
+	"sparkPushDown":      {text("false"), boolProp, tBool},
 	stringDepthProp:      {nil, intProp, tNonNegIntOpt},
 	stringFoldProp:       {nil, intProp, tPosIntOpt},
 	"terminalBackground": {nil, stringProp, tStringOpt},
@@ -338,6 +340,18 @@ func (k *Kernel) sysBuiltins() map[string]eval.Val {
 		"Date.localOffset": eval.Fn(func(eval.Val) (eval.Val, error) {
 			return eval.DateLocalOffset(k.timeZone(), k.nowTime()), nil
 		}),
+	}
+	// morel-go has no Spark adapter. The "Spark" structure exists
+	// so that a script sees the same environment as in morel-java,
+	// but each of its functions fails.
+	for _, name := range []string{
+		"catalog", "close", "connect", "connectDefault", "execute",
+		"prepare", "remote", "toString", "using",
+	} {
+		m["Spark."+name] = eval.Fn(func(eval.Val) (eval.Val, error) {
+			return nil, failf("Spark.%s: morel-go has no Spark adapter",
+				name)
+		})
 	}
 	m["clearEnv"] = m["Sys.clearEnv"]
 	m["env"] = m["Sys.env"]
