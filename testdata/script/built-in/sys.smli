@@ -323,6 +323,10 @@ Sys.parseTree "val x = 1 + 2";
 >   "(val (valBind (idPat x) (plus (int_literal 1) (int_literal 2))))"
 >   : string
 
+(*) Empty input round-trips to "()".
+Sys.parseTree "";
+> val it = "()" : string
+
 (*) Attributes are reflected in the parse tree.
 Sys.parseTree "1 [@a]";
 > val it = "(attributedExp (int_literal 1) (attribute @a))" : string

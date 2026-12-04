@@ -82,7 +82,7 @@ JAVA_PREFIX = "src/test/resources/script/"
 ACCEPTED = {
     "built-in/sys.smli": (
         52,
-        "`Sys.plan` text and `Sys.parseTree`.",
+        "`Sys.plan` text: a unit argument prints as `constant()`.",
     ),
     "relational.smli": (
         70,
