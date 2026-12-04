@@ -357,6 +357,9 @@ Sys.set;
 > val it = fn : string * 'a -> unit
 Sys.set ("hybrid", false);
 > val it = () : unit
+Sys.plan ();
+> val it = "apply2(fnValue Sys.set, constant(hybrid), constant(false))"
+>   : string
 
 (*) val planEx : string -> string
 Sys.planEx;
