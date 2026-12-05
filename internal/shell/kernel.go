@@ -328,6 +328,52 @@ func (k *Kernel) Config() *Config {
 	return &k.config
 }
 
+// DataSetTable is one table of a data set that BindDataSet binds: its
+// name, the Morel type of its rows, such as "{id:int, name:string
+// option}", and a function that reads its rows. A row is a record
+// value, its fields in label order.
+type DataSetTable struct {
+	Name    string
+	RowType string
+	Rows    func() []eval.Val
+}
+
+// BindDataSet binds `name` to a data set, as `scott` is bound: a
+// record with a field for each table, whose value is a foreign
+// relation (a bag that prints as "<relation>"). A table's rows are
+// read when first needed. The binding is part of the initial
+// environment, so `Sys.clearEnv` keeps it.
+func (k *Kernel) BindDataSet(name string, tables []DataSetTable) error {
+	tables = slices.Clone(tables)
+	slices.SortFunc(tables, func(a, b DataSetTable) int {
+		switch {
+		case types.LabelLess(a.Name, b.Name):
+			return -1
+		case types.LabelLess(b.Name, a.Name):
+			return 1
+		default:
+			return 0
+		}
+	})
+	fields := make([]types.Field, len(tables))
+	values := make([]eval.Val, len(tables))
+	for i, table := range tables {
+		rowType, err := k.sys.Parse(table.RowType)
+		if err != nil {
+			return fmt.Errorf("table %s: %w", table.Name, err)
+		}
+		fields[i] = types.Field{Label: table.Name, Type: k.sys.Bag(rowType)}
+		values[i] = eval.NewLazyRelation(table.Rows)
+	}
+	t := k.sys.Record(fields)
+	b := compile.Binding{Name: name, Type: t, Basis: true}
+	k.bindings = append(k.bindings, b)
+	k.values[name] = values
+	k.initBindings = append(k.initBindings, b)
+	k.initValues[name] = values
+	return nil
+}
+
 // SetProp sets a session property, as "Sys.set" does from Morel
 // source. It is how a front end tells the kernel something only it
 // can know, such as the terminal's background color.
@@ -618,7 +664,7 @@ func (k *Kernel) loadScott() {
 		if fields, ok := b.val.([]eval.Val); ok {
 			for i, f := range fields {
 				if rows, ok := f.([]eval.Val); ok {
-					fields[i] = eval.Relation{Rows: rows}
+					fields[i] = eval.NewRelation(rows)
 				}
 			}
 		}

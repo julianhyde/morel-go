@@ -19,6 +19,7 @@ package eval
 
 import (
 	"errors"
+	"sync"
 
 	"github.com/hydromatic/morel-go/internal/token"
 )
@@ -51,10 +52,40 @@ const (
 )
 
 // Relation is a foreign relation: a collection whose rows come
-// from outside the session (the scott dataset). It behaves as its
-// rows everywhere, but prints opaquely as "<relation>".
+// from outside the session (the scott and foodmart datasets). It
+// behaves as its rows everywhere, but prints opaquely as
+// "<relation>".
 type Relation struct {
-	Rows []Val
+	src *relationSource
+}
+
+// relationSource holds a relation's rows, which are read the first
+// time they are needed, and then kept.
+type relationSource struct {
+	once sync.Once
+	load func() []Val
+	rows []Val
+}
+
+// NewRelation returns a relation whose rows are already known.
+func NewRelation(rows []Val) Relation {
+	src := &relationSource{rows: rows}
+	src.once.Do(func() {})
+	return Relation{src: src}
+}
+
+// NewLazyRelation returns a relation whose rows are read by `load`,
+// once, when they are first needed. Printing the relation does not
+// read them.
+func NewLazyRelation(load func() []Val) Relation {
+	return Relation{src: &relationSource{load: load}}
+}
+
+// Rows returns the relation's rows, reading them if this is the first
+// time they are needed.
+func (r Relation) Rows() []Val {
+	r.src.once.Do(func() { r.src.rows = r.src.load() })
+	return r.src.rows
 }
 
 // MorelError is a Morel runtime error: the name of the exception

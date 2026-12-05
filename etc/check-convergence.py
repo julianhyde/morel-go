@@ -118,22 +118,17 @@ ACCEPTED = {
         "down to Calcite.",
     ),
     "blog.smli": (
-        296,
-        "the `foodmart` dataset, which morel-go does not have. Its "
-        "schema is dumped in full, so every morel-java change to a "
-        "foodmart column type grows a block morel-go has no way to "
-        "follow. And a Calcite plan of a semi-join, which morel-go, "
-        "having no Calcite, does not print.",
+        50,
+        "a Calcite plan of a semi-join, which morel-go, having no "
+        "Calcite, does not print; and two sections that morel-go gets "
+        "wrong: in tabular output it prints a `char` as `#\"L\"`, and "
+        "it prints a datatype's record argument in declaration order.",
     ),
     "tpcds-10m.smli": (
         4,
         "the type of q51's rows: morel-java types their `d_date` as "
         "`'a option`, where the values are dates, and this port as "
         "`date option`.",
-    ),
-    "foreign.smli": (
-        194,
-        "the `foodmart` dataset, as in blog.smli.",
     ),
 }
 
