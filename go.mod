@@ -20,6 +20,7 @@ module github.com/hydromatic/morel-go
 go 1.25.0
 
 require (
+	github.com/hydromatic/foodmart-data v0.6.1
 	github.com/muesli/termenv v0.16.0
 	github.com/reeflective/readline v1.3.0
 )

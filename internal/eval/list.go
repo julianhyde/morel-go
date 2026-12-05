@@ -33,7 +33,7 @@ import (
 
 func asList(v Val) []Val {
 	if r, ok := v.(Relation); ok {
-		return r.Rows
+		return r.Rows()
 	}
 	vals, ok := v.([]Val)
 	if !ok {

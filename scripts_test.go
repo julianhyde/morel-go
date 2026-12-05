@@ -80,6 +80,9 @@ func checkScript(t *testing.T, f, rel string) {
 		}
 	}
 	kernel := shell.NewKernel(rel)
+	if dataSetScripts.MatchString(rel) {
+		bindFoodmart(t, kernel)
+	}
 	// Scripts resolve data files (Datalog .input) against the
 	// "directory" property; testdata is the analog of java's
 	// src/test/resources. "use" resolves against the script's own
