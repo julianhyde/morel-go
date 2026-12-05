@@ -305,7 +305,8 @@ func UnparseDatatypeDecl(d *DatatypeDecl, width int) string {
 			cb.WriteString(c.Name)
 			if c.Of != nil {
 				cb.WriteString(" of ")
-				unparseType(&cb, renameTyVars(c.Of, rename), ",")
+				unparseType(&cb,
+					sortRecordFields(renameTyVars(c.Of, rename)), ",")
 			}
 			cons[j] = cb.String()
 		}
