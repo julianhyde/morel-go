@@ -744,8 +744,8 @@ func (c *Config) optionString(s string) string {
 
 // scalarString renders a scalar value unquoted for a table cell: an
 // int in plain decimal, a real with "-" for its sign, a string
-// verbatim (truncated by stringDepth), a word in hexadecimal, an
-// enum as its bare constructor name.
+// verbatim (truncated by stringDepth), a char as itself, a word in
+// hexadecimal, an enum as its bare constructor name.
 func (c *Config) scalarString(prim types.Type, v eval.Val) string {
 	if con, ok := v.(eval.Con); ok && con.Arg == nil {
 		return con.Name
@@ -756,8 +756,9 @@ func (c *Config) scalarString(prim types.Type, v eval.Val) string {
 		b, _ := v.(bool)
 		return strconv.FormatBool(b)
 	case charType:
+		// Bare, as a string is: "L", not "#\"L\"".
 		r, _ := v.(rune)
-		return `#"` + eval.CharToString(r) + `"`
+		return string(r)
 	case decimalType:
 		// Minus signs, as for a real; see the comment there.
 		return eval.DecimalToString(v, '-')
