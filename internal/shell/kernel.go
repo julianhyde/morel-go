@@ -1102,7 +1102,7 @@ func (k *Kernel) runStatement(n ast.Node) string {
 	if s, isOver := k.overDeclEcho(coreDecl); isOver {
 		return s
 	}
-	covWarnings, covErr := compile.CheckCoverage(k.sys, coreDecl)
+	covWarnings, covErr := k.checkCoverage(coreDecl)
 	if covErr != nil {
 		return k.formatCompileError(covErr)
 	}
@@ -1432,7 +1432,7 @@ func (k *Kernel) executeTypeOnly(src string) string {
 	}
 	coreDecl, cerr := compile.Resolve(resolved, k.overloads, k.config.LineWidth)
 	if cerr == nil {
-		warnings, covErr := compile.CheckCoverage(k.sys, coreDecl)
+		warnings, covErr := k.checkCoverage(coreDecl)
 		if covErr != nil {
 			return k.formatCompileError(covErr)
 		}
@@ -1441,7 +1441,16 @@ func (k *Kernel) executeTypeOnly(src string) string {
 		}
 	}
 	for _, b := range valDecl.Binds {
-		pat, isID := b.Pat.(*ast.IDPat)
+		// "val x: string = ..." binds x, as "val x = ..." does.
+		p := b.Pat
+		for {
+			annotated, isAnnotated := p.(*ast.AnnotatedPat)
+			if !isAnnotated {
+				break
+			}
+			p = annotated.Pat
+		}
+		pat, isID := p.(*ast.IDPat)
 		if !isID {
 			continue
 		}
@@ -1461,6 +1470,19 @@ func (k *Kernel) executeTypeOnly(src string) string {
 		k.bind(pat.Name, typ)
 	}
 	return strings.Join(lines, "\n")
+}
+
+// checkCoverage checks the coverage of a declaration's patterns: it
+// returns a warning for each match that is not exhaustive, and an
+// error for one that is redundant. If the "matchCoverageEnabled"
+// property is false, it checks nothing, as in morel-java.
+func (k *Kernel) checkCoverage(decl core.Decl) ([]compile.Warning,
+	*compile.Error,
+) {
+	if k.config.props["matchCoverageEnabled"] == "false" {
+		return nil, nil
+	}
+	return compile.CheckCoverage(k.sys, decl)
 }
 
 // bind adds a binding to the environment, replacing any previous

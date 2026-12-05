@@ -94,6 +94,17 @@ func (c *coverageChecker) checkCase(kase *core.Case) {
 	}
 }
 
+// checkBinding warns if the pattern of a "val" in a "let" does not
+// match every value, as in "let val SOME x = e in x end". A
+// declaration at top level is not checked, as in morel-java.
+func (c *coverageChecker) checkBinding(d *core.NonRecValDecl) {
+	rows := [][]core.Pat{{d.Pat}}
+	if c.useful(rows, []core.Pat{&core.WildcardPat{T: d.Pat.Type()}}) {
+		c.warnings = append(c.warnings,
+			Warning{Span: d.Span, Msg: "match nonexhaustive"})
+	}
+}
+
 // CaseExhaustive reports whether a case's patterns cover every
 // value, so that nothing need be appended to make it total.
 func CaseExhaustive(sys *types.System, kase *core.Case) bool {
@@ -350,6 +361,9 @@ func (c *coverageChecker) walkExp(exp core.Exp) {
 		c.walkFrom(e)
 	case *core.Let:
 		c.walkDecl(e.Decl)
+		if d, isVal := e.Decl.(*core.NonRecValDecl); isVal {
+			c.checkBinding(d)
+		}
 		c.walkExp(e.Exp)
 	case *core.List:
 		for _, a := range e.Args {
