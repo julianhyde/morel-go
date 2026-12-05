@@ -102,10 +102,9 @@ func (r *typeResolver) deduceCompute(stepEnv typeEnv,
 		fields := make([]labelTerm, len(rec.Fields))
 		seen := map[string]bool{}
 		for i, f := range rec.Fields {
-			label := f.Label
-			span := f.LabelSpan
-			if label == "" {
-				label, span = implicitLabel(f.Exp), f.Exp.Span()
+			label, span, err := computeFieldLabel(f)
+			if err != nil {
+				return nil, err
 			}
 			if seen[label] {
 				return nil, &Error{
@@ -115,7 +114,7 @@ func (r *typeResolver) deduceCompute(stepEnv typeEnv,
 			}
 			seen[label] = true
 			v := r.u.Variable()
-			err := r.deduceExp(aggEnv, f.Exp, v)
+			err = r.deduceExp(aggEnv, f.Exp, v)
 			if err != nil {
 				return nil, err
 			}
@@ -390,6 +389,23 @@ func stepFieldCount(exp ast.Expr) int {
 type groupLabel struct {
 	label string
 	span  token.Span
+}
+
+// computeFieldLabel returns the label of a field of a "compute"
+// record, and the span to blame for it: the label written, or else the
+// one its expression implies, or an error if it implies none.
+func computeFieldLabel(f ast.Field) (string, token.Span, error) {
+	if f.Label != "" {
+		return f.Label, f.LabelSpan, nil
+	}
+	label, span := implicitLabel(f.Exp), f.Exp.Span()
+	if label == "" {
+		return "", span, &Error{
+			Span: span,
+			Msg:  cannotDeriveLabel + " " + ast.UnparseExpr(f.Exp),
+		}
+	}
+	return label, span, nil
 }
 
 // groupFieldLabels returns the label and blame-span of each field of
