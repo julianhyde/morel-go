@@ -1778,6 +1778,22 @@ from deptno in [10, 20],
 >
 > val it : {deptno:int, emp:{comm:decimal option, deptno:int, empno:int, ename:string, hiredate:string, job:string, mgr:int option, sal:decimal}} bag
 
+from deptno in [10, 20],
+    emp in scott.emps on emp.deptno = deptno
+  yield {deptno, emp.job, initial = String.sub(emp.ename, 1)};
+> deptno initial job
+> ------ ------- ---------
+>     10 L       MANAGER
+>     10 I       PRESIDENT
+>     10 I       CLERK
+>     20 M       CLERK
+>     20 O       MANAGER
+>     20 C       ANALYST
+>     20 D       CLERK
+>     20 O       ANALYST
+>
+> val it : {deptno:int, initial:char, job:string} bag
+
 (* Multiple fields. Current is a record. *)
 from i in [1, 2],
     j in ["a", "b"]

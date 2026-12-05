@@ -101,11 +101,11 @@ ACCEPTED = {
         "down to Calcite.",
     ),
     "blog.smli": (
-        50,
+        34,
         "a Calcite plan of a semi-join, which morel-go, having no "
-        "Calcite, does not print; and two sections that morel-go gets "
-        "wrong: in tabular output it prints a `char` as `#\"L\"`, and "
-        "it prints a datatype's record argument in declaration order.",
+        "Calcite, does not print; and a section that morel-go gets "
+        "wrong: it prints a datatype's record argument in declaration "
+        "order.",
     ),
     "tpcds-10m.smli": (
         4,
