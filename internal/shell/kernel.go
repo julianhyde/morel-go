@@ -409,9 +409,7 @@ func (k *Kernel) EquivalentOutput(actual, expected string) bool {
 // is lexically validated, producing no output.
 func (k *Kernel) Execute(stmt string) string {
 	// A ":t" marker becomes the "(*TYPE_ONLY*)" comment before
-	// anything looks at positions — so a type-only statement's
-	// line-1 columns are shifted by
-	// the ten extra characters.
+	// anything looks at positions.
 	stmt, typeOnly := rewriteTypeOnly(stmt)
 	// Positions in error reports are relative to the statement's
 	// first token: its line renumbers to 1, but columns keep
@@ -1699,9 +1697,9 @@ scan:
 // rewriteTypeOnly looks for the ":t" marker that makes a
 // statement type-only: at the start of a line, preceded only by
 // whitespace and comments, and followed by a space or newline.
-// The marker (and a following
-// space) becomes the "(*TYPE_ONLY*)" comment, so positions in
-// the statement's error reports count the comment's characters.
+// The marker becomes the "(*TYPE_ONLY*)" comment, and a space
+// after it a newline, so that positions in the statement's error
+// reports count from the start of the expression.
 func rewriteTypeOnly(stmt string) (string, bool) {
 	const marker = "(*TYPE_ONLY*)"
 	const markerLen = len(":t")
@@ -1732,7 +1730,9 @@ func rewriteTypeOnly(stmt string) (string, bool) {
 				return stmt, false
 			}
 			if j < n && stmt[j] == ' ' {
-				j++
+				// The expression starts a line of its own, so its
+				// positions count from its own first column.
+				return stmt[:i] + marker + "\n" + stmt[j+1:], true
 			}
 			return stmt[:i] + marker + stmt[j:], true
 		}
