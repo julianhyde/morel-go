@@ -1452,6 +1452,9 @@ func (k *Kernel) executeTypeOnly(src string) string {
 		}
 		pat, isID := p.(*ast.IDPat)
 		if !isID {
+			if cerr == nil {
+				lines = append(lines, k.typeOnlyPat(p, coreDecl)...)
+			}
 			continue
 		}
 		typ, err := resolved.TypeMap.TypeOf(pat)
@@ -1470,6 +1473,90 @@ func (k *Kernel) executeTypeOnly(src string) string {
 		k.bind(pat.Name, typ)
 	}
 	return strings.Join(lines, "\n")
+}
+
+// typeOnlyPat prints, as ":t" does, each name that a pattern that
+// destructures, "val (x, y) = e", binds, and adds it to the
+// environment. The names' types come from Core.
+func (k *Kernel) typeOnlyPat(p ast.Pat, coreDecl core.Decl) []string {
+	var lines []string
+	coreTypes := coreBindTypes(coreDecl)
+	for _, name := range patNames(p) {
+		if typ, ok := coreTypes[name]; ok {
+			lines = append(lines, k.config.prettyType(name, typ))
+			k.bind(name, typ)
+		}
+	}
+	return lines
+}
+
+// coreBindTypes returns the type of each name that a Core
+// declaration binds.
+func coreBindTypes(decl core.Decl) map[string]types.Type {
+	m := map[string]types.Type{}
+	add := func(p core.Pat) {
+		for _, id := range core.PatIDs(p) {
+			m[id.Name] = id.T
+		}
+	}
+	switch d := decl.(type) {
+	case *core.NonRecValDecl:
+		add(d.Pat)
+	case *core.RecValDecl:
+		for _, b := range d.Binds {
+			add(b.Pat)
+		}
+	}
+	return m
+}
+
+// patNames returns the names that a pattern binds, in the order
+// that morel-java prints them: left to right, with a record's
+// fields in canonical order.
+func patNames(p ast.Pat) []string {
+	var names []string
+	var walk func(p ast.Pat)
+	walk = func(p ast.Pat) {
+		// lint: sort until '^		}' where '^		case '
+		switch p := p.(type) {
+		case *ast.AnnotatedPat:
+			walk(p.Pat)
+		case *ast.AsPat:
+			names = append(names, p.Name)
+			walk(p.Pat)
+		case *ast.ConPat:
+			walk(p.Arg)
+		case *ast.ConsPat:
+			walk(p.A0)
+			walk(p.A1)
+		case *ast.IDPat:
+			names = append(names, p.Name)
+		case *ast.ListPat:
+			for _, arg := range p.Args {
+				walk(arg)
+			}
+		case *ast.RecordPat:
+			fields := slices.Clone(p.Fields)
+			slices.SortStableFunc(fields, func(a, b ast.PatField) int {
+				switch {
+				case ast.LabelLess(a.Label, b.Label):
+					return -1
+				case ast.LabelLess(b.Label, a.Label):
+					return 1
+				}
+				return 0
+			})
+			for _, f := range fields {
+				walk(f.Pat)
+			}
+		case *ast.TuplePat:
+			for _, arg := range p.Args {
+				walk(arg)
+			}
+		}
+	}
+	walk(p)
+	return names
 }
 
 // checkCoverage checks the coverage of a declaration's patterns: it
