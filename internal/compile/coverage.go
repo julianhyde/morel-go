@@ -160,7 +160,7 @@ func (c *coverageChecker) useful(matrix [][]core.Pat, vec []core.Pat,
 	if len(vec) == 0 {
 		return len(matrix) == 0
 	}
-	head, rest := vec[0], vec[1:]
+	head, rest := vec[0], vec[1:] //nolint:gosec // G602: vec is not empty
 	if key, subs, wild := patInfo(head); !wild {
 		// A constructor: specialize by it and recurse.
 		return c.useful(specialize(matrix, key, len(subs)),

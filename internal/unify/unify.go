@@ -130,6 +130,16 @@ type Unifier struct {
 	weakenVars map[*Var]bool
 }
 
+// New returns an empty Unifier.
+func New() *Unifier {
+	return &Unifier{
+		weakenVars:  map[*Var]bool{},
+		varByName:   map[string]*Var{},
+		atomByName:  map[string]*Sequence{},
+		nameOrdinal: map[string]int{},
+	}
+}
+
 // WeakenVar marks a variable whose type, if it is a type alias,
 // is weakened to what it abbreviates.
 //
@@ -141,16 +151,6 @@ type Unifier struct {
 // keep a condition their values may fail.
 func (u *Unifier) WeakenVar(v *Var) {
 	u.weakenVars[v] = true
-}
-
-// New returns an empty Unifier.
-func New() *Unifier {
-	return &Unifier{
-		weakenVars:  map[*Var]bool{},
-		varByName:   map[string]*Var{},
-		atomByName:  map[string]*Sequence{},
-		nameOrdinal: map[string]int{},
-	}
 }
 
 // Atom returns the atom with the given name, creating it if
