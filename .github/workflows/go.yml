@@ -17,7 +17,13 @@
 #
 name: Go
 
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Weekly, Monday 06:00 UTC.
+    - cron: '0 6 * * 1'
 
 jobs:
   build:
@@ -26,7 +32,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # GitHub's hosted macOS runners are often unavailable ("The job
+        # was not acquired by Runner of type hosted"), which fails the
+        # run, so a push or pull request builds on Linux and Windows
+        # only. The weekly run, and a run started by hand, add macOS.
+        os: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '["ubuntu-latest", "macos-latest", "windows-latest"]' || '["ubuntu-latest", "windows-latest"]') }}
 
     steps:
     - uses: actions/checkout@v4
